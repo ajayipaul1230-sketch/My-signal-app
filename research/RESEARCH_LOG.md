@@ -37,3 +37,7 @@ Written Dec 2026. Short version: no. Nothing tested beat spreads on about 6 year
     python research\edge_hunt.py --tf 1d           # or --tf 4h, reuses hunt_data
     python research\carry_trend.py                 # reuses hunt_data, downloads rates from FRED
 Never commit API keys. Reports and downloaded data are in .gitignore except the text reports in results/.
+
+## Carry plus trend (monthly, 8 currencies, Jun 2021 - Jan 2026)
+Carry +1.5% a year, Sharpe 0.23, t 0.5: not proven (luck alone reaches Sharpe 0.78). Trend -1.8%: no edge. Carry+trend +0.5%: not proven. Nearly all of carry's gain came in 2024 (+8.5%); the other years sum to about -1.3%. 56 months is too short to prove anything either way.
+
