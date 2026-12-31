@@ -6,3 +6,6 @@ edge_hunt_trades.csv
 edge_lab_report.txt
 edge_lab_trades.csv
 __pycache__/
+
+# research outputs
+*_trades*.csv

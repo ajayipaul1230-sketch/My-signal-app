@@ -64,11 +64,14 @@ SETUPS = {
     "dtop": dict(t0=1.0, hold=48, why="double top/bottom: first close through the neckline"),
     "hns": dict(t0=1.5, hold=48, why="head & shoulders (and inverse): first close through the neckline"),
     "sr": dict(t0=1.5, hold=24, why="bounce off support (swing-low cluster) / resistance (swing-high cluster), never against the H4 trend"),
+    "donchian": dict(t0=99.0, hold=30, why="trend breakout: close beyond the previous 20-bar extreme, 2 ATR stop, 30-bar time exit"),
     "rand": dict(t0=1.5, hold=24, why="random entries: zero-edge control"),
 }
 ORDER = ["pullback", "orb", "sweep", "rsi2", "hourdrift", "dtop", "hns", "sr", "rand"]
+# slower charts (--tf 4h / 1d): hour-based mechanisms make no sense there; trend breakout is added
+HTF_ORDER = ["pullback", "rsi2", "dtop", "hns", "sr", "donchian", "rand"]
 TAGS = {"pullback": "zone touch #", "sweep": "vs H4 trend", "dtop": "vs H4 trend", "hns": "vs H4 trend",
-        "sr": "level strength"}
+        "sr": "level strength", "donchian": "vs H4 trend"}
 TREND_NAME = {1: "with-trend", -1: "against", 0: "no-trend"}
 COOLDOWN = E.COOLDOWN
 # the gate (set once, before seeing any result)
@@ -444,10 +447,39 @@ def sig_sr(d, lv, sess):
     return out
 
 
+def sig_donchian(d, n=20):
+    """Trend breakout: a close beyond the highest high / lowest low of the previous n bars. Stop 2 ATR, time exit
+    after 30 bars (see SETUPS). One signal per 10 bars per pair so trades do not pile up. Tag: with/against trend."""
+    h, l, c, atr, trend = d["h"], d["l"], d["c"], d["atr"], d["trend"]
+    out, last = [], -10 ** 9
+    for i in range(max(n, 60), d["n"] - 1):
+        a = atr[i]
+        if i - last < 10 or not (np.isfinite(a) and a > 0):
+            continue
+        if c[i] > h[i - n:i].max():
+            out.append((i, 1, c[i] - 2.0 * a, int(trend[i]))); last = i
+        elif c[i] < l[i - n:i].min():
+            out.append((i, -1, c[i] + 2.0 * a, -int(trend[i]))); last = i
+    return out
+
+
+def to_tf(df, tf):
+    """Resample H1 candles to 4h or daily (FX day rolls at 22:00 UTC, so Sunday evening joins Monday)."""
+    agg = {"open": "first", "high": "max", "low": "min", "close": "last"}
+    if tf == "4h":
+        return df.resample("4h").agg(agg).dropna()
+    out = df.copy()
+    out.index = out.index + pd.Timedelta(hours=2)
+    return out.resample("1D").agg(agg).dropna()
+
+
 def all_signals(d, sess, seed, zz, lv):
-    return {"pullback": E.sig_v2(d, sess), "orb": sig_orb(d), "sweep": sig_sweep(d),
-            "rsi2": sig_rsi2(d, sess), "hourdrift": sig_hourdrift(d), "dtop": sig_dtop(d, zz, sess),
-            "hns": sig_hns(d, zz, sess), "sr": sig_sr(d, lv, sess), "rand": E.sig_rand(d, seed, False, sess)}
+    make = {"pullback": lambda: E.sig_v2(d, sess), "orb": lambda: sig_orb(d), "sweep": lambda: sig_sweep(d),
+            "rsi2": lambda: sig_rsi2(d, sess), "hourdrift": lambda: sig_hourdrift(d),
+            "dtop": lambda: sig_dtop(d, zz, sess), "hns": lambda: sig_hns(d, zz, sess),
+            "sr": lambda: sig_sr(d, lv, sess), "donchian": lambda: sig_donchian(d),
+            "rand": lambda: E.sig_rand(d, seed, False, sess)}
+    return {n: make[n]() for n in ORDER}
 
 
 def collect(frames, sess):
@@ -502,6 +534,8 @@ def evaluate(trs, name):
     res["fails"] = [k for k, v in checks.items() if not v]
     if not res["fails"]:
         res["verdict"] = "PASS"
+    elif a["n"] < MIN_N and a["exp"] > 0:
+        res["verdict"] = "TOO FEW"
     elif a["exp"] > 0 and a["t"] >= 1.5:
         res["verdict"] = "WATCH"
     return res
@@ -641,7 +675,7 @@ def report(trs, ndays, sess_txt, risk_pct=RISK_PCT):
     out = []
     P = out.append
     results = {n: evaluate(trs, n) for n in ORDER}
-    P("edge_hunt report - %d trades simulated, %d trading days, session %s UTC (pullback/rsi2)"
+    P("edge_hunt report - %d trades simulated, %d trading days, session %s (pullback/rsi2)"
       % (len(trs), ndays, sess_txt))
     P("Stops/targets are checked on candle highs/lows; if one candle touches both, the STOP counts first.")
     P("Gate for PASS: N>=%d, net expR>=%+.2f, t(wk)>=%.1f, TEST expR>0, both halves>0, >=%d%% of pairs>0."
@@ -813,6 +847,35 @@ def selftest(sess):
         lines.append("planted '%s' edge -> %s: %s (n=%d, net %+.3fR, t=%.1f)%s"
                      % (kind, name, res["verdict"], res["n"], a["exp"] if a else 0, a["t"] if a else 0,
                         "" if good else "  failed: " + ", ".join(res["fails"])))
+    # 5) slower charts (4h / daily built from H1): causality, no false passes, a planted trend is found
+    saved = list(ORDER)
+    try:
+        ORDER[:] = HTF_ORDER
+        d1 = prepare(to_tf(synth(30000, 77, 1.10), "1d"))
+        cut = int(0.8 * d1["n"])
+        p1 = prepare(to_tf(synth(30000, 77, 1.10), "1d").iloc[:cut])
+        a = [x for x in sig_donchian(d1) if x[0] < cut - 3]
+        b = [x for x in sig_donchian(p1) if x[0] < cut - 3]
+        same = same_signals(a, b)
+        ok &= same
+        lines.append("causality donchian (daily bars) %s (%d signals compared)" % ("PASS" if same else "FAIL", len(a)))
+        fp_htf = 0
+        for rep_i in range(3):
+            r1 = frames_of("random", 30000, 3000 + 40 * rep_i)
+            for tf in ("1d", "4h"):
+                tr = collect({k: to_tf(v, tf) for k, v in r1.items()}, (0, 23))
+                fp_htf += sum(evaluate(tr, n)["verdict"] == "PASS" for n in ORDER)
+        good = fp_htf == 0
+        ok &= good
+        lines.append("false positives on random data, 4h and daily bars: %d (want 0): %s" % (fp_htf, "PASS" if good else "FAIL"))
+        tr = collect({k: to_tf(v, "1d") for k, v in frames_of("trend", 30000, 6000).items()}, (0, 23))
+        res = evaluate(tr, "donchian")
+        good = res["verdict"] == "PASS"
+        ok &= good
+        lines.append("planted 'trend' edge on daily bars -> donchian: %s (n=%d, net %+.3fR, t=%.1f)"
+                     % (res["verdict"], res["n"], res["all"]["exp"], res["all"]["t"]))
+    finally:
+        ORDER[:] = saved
     lines.append("not power-tested: orb, sweep, dtop, hns (planting a realistic edge for them would mean building the answer into the data)")
     lines.append("SELF-TEST " + ("PASSED" if ok else "FAILED"))
     return lines
@@ -854,6 +917,8 @@ def main():
     ap.add_argument("--pairs", default=",".join(UNIVERSE))
     ap.add_argument("--chunks", type=int, default=4, help="x5000 H1 bars per pair (~10 months each)")
     ap.add_argument("--page", type=int, default=5000, help="bars per download request; lower (e.g. 2000) if downloads keep dropping")
+    ap.add_argument("--tf", choices=["1h", "4h", "1d"], default="1h",
+                    help="chart timeframe: 4h / 1d resample your cached H1 data (no new download)")
     ap.add_argument("--risk", type=float, default=RISK_PCT, help="%% of account risked per trade (portfolio view)")
     args = ap.parse_args()
     lo, hi = (int(v) for v in args.session.split("-"))
@@ -862,13 +927,23 @@ def main():
         print("\n".join(selftest(sess)))
         return
     frames = get_frames(args)
+    sfx, sess_txt = "", "%s UTC" % args.session
+    if args.tf != "1h":
+        frames = {s: to_tf(f, args.tf) for s, f in frames.items()}
+        ORDER[:] = HTF_ORDER
+        sess, sfx, sess_txt = (0, 23), "_" + args.tf, "none (%s bars)" % args.tf
+        for s, f in frames.items():
+            print("  %s: %d %s bars" % (s, len(f), args.tf))
     trs = collect(frames, sess)
-    lines, _ = report(trs, ndays_of(frames), args.session, args.risk)
+    lines, _ = report(trs, ndays_of(frames), sess_txt, args.risk)
+    if args.tf != "1h":
+        lines = [ln.replace("H4 trend", "chart-timeframe trend").replace("H4 market", "chart-timeframe market") for ln in lines]
     print("\n".join(lines))
-    with open("edge_hunt_report.txt", "w", encoding="utf-8") as fh:
+    rep_name, csv_name = "edge_hunt_report%s.txt" % sfx, "edge_hunt_trades%s.csv" % sfx
+    with open(rep_name, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
-    trs.to_csv("edge_hunt_trades.csv", index=False)
-    print("\nSaved edge_hunt_report.txt and edge_hunt_trades.csv")
+    trs.to_csv(csv_name, index=False)
+    print("\nSaved %s and %s" % (rep_name, csv_name))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,156 @@
+edge_hunt report - 17696 trades simulated, 2021 trading days, session none (4h bars) (pullback/rsi2)
+Stops/targets are checked on candle highs/lows; if one candle touches both, the STOP counts first.
+Gate for PASS: N>=150, net expR>=+0.05, t(wk)>=2.5, TEST expR>0, both halves>0, >=60% of pairs>0.
+
+==============================================================================
+pullback - trend continuation: retest of a fresh zone with the chart-timeframe trend
+exit: stop as defined, TP 2.0R, max hold 48 bars
+==============================================================================
+            N    hit%  needed%  netExpR grossExpR   t(wk)
+ALL       521    33.6     34.7   -0.009    +0.031    -0.1
+TRAIN     385    33.8     34.6   +0.005    +0.043     0.1
+TEST      136    33.1     34.8   -0.050    -0.004    -0.4
+first half of the data net +0.055R (n=260) | second half -0.073R (n=261)
+net expR by pair (n>=8): 6/12 positive
+   AUDJPY +0.36(49)   AUDUSD -0.49(40)   EURGBP -0.14(41)   EURJPY -0.12(36)
+   EURUSD +0.17(50)   GBPJPY -0.15(44)   GBPUSD +0.15(34)   NZDUSD +0.40(35)
+   USDCAD +0.14(53)   USDCHF -0.36(39)   USDJPY +0.02(52)   XAUUSD -0.18(48)
+by zone touch #: 1 -0.00R (n=470)   2 -0.09R (n=51)
+signals per trading day (all pairs): avg 0.26 | days with none 79% | busiest day 4
+verdict: FAIL   (fails: net expR>=+0.05, t(wk)>=2.5, TEST expR>0 (N>=40), both halves>0, >=60% of pairs>0)
+
+==============================================================================
+rsi2 - short-term overreaction while the chart-timeframe market is not trending
+exit: stop as defined, TP 1.0R, max hold 12 bars
+==============================================================================
+            N    hit%  needed%  netExpR grossExpR   t(wk)
+ALL      2383    43.8     51.8   -0.052    -0.015    -2.2
+TRAIN    1725    43.7     51.7   -0.053    -0.019    -1.9
+TEST      658    43.9     52.2   -0.049    -0.006    -1.1
+first half of the data net -0.054R (n=1191) | second half -0.050R (n=1192)
+net expR by pair (n>=8): 4/12 positive
+   AUDJPY +0.00(208)   AUDUSD -0.10(216)   EURGBP -0.06(190)   EURJPY +0.03(215)
+   EURUSD -0.13(178)   GBPJPY -0.12(231)   GBPUSD +0.02(182)   NZDUSD -0.07(211)
+   USDCAD +0.01(205)   USDCHF -0.00(180)   USDJPY -0.10(180)   XAUUSD -0.11(187)
+signals per trading day (all pairs): avg 1.18 | days with none 44% | busiest day 10
+verdict: FAIL   (fails: net expR>=+0.05, t(wk)>=2.5, TEST expR>0 (N>=40), both halves>0, >=60% of pairs>0)
+
+==============================================================================
+dtop - double top/bottom: first close through the neckline
+exit: stop as defined, TP 1.0R, max hold 48 bars
+==============================================================================
+            N    hit%  needed%  netExpR grossExpR   t(wk)
+ALL       788    39.8     50.8   -0.073    -0.056    -1.9
+TRAIN     552    40.6     50.8   -0.065    -0.049    -1.4
+TEST      236    38.1     51.0   -0.092    -0.072    -1.4
+first half of the data net -0.104R (n=393) | second half -0.042R (n=395)
+net expR by pair (n>=8): 3/12 positive
+   AUDJPY +0.09(72)   AUDUSD -0.29(68)   EURGBP -0.01(87)   EURJPY -0.19(74)
+   EURUSD +0.02(56)   GBPJPY +0.17(62)   GBPUSD -0.11(69)   NZDUSD -0.14(84)
+   USDCAD -0.07(63)   USDCHF -0.07(64)   USDJPY -0.27(42)   XAUUSD -0.02(47)
+by vs chart-timeframe trend: against -0.06R (n=172)   no-trend -0.04R (n=469)   with-trend -0.18R (n=147)
+signals per trading day (all pairs): avg 0.39 | days with none 73% | busiest day 5
+verdict: FAIL   (fails: net expR>=+0.05, t(wk)>=2.5, TEST expR>0 (N>=40), both halves>0, >=60% of pairs>0)
+
+==============================================================================
+hns - head & shoulders (and inverse): first close through the neckline
+exit: stop as defined, TP 1.5R, max hold 48 bars
+==============================================================================
+            N    hit%  needed%  netExpR grossExpR   t(wk)
+ALL       272    28.7     40.8   -0.032    -0.014    -0.5
+TRAIN     197    31.0     40.7   +0.003    +0.020     0.0
+TEST       75    22.7     40.9   -0.125    -0.102    -1.0
+first half of the data net -0.045R (n=136) | second half -0.020R (n=136)
+net expR by pair (n>=8): 5/12 positive
+   AUDJPY +0.35(18)   AUDUSD +0.31(18)   EURGBP -0.29(26)   EURJPY +0.07(27)
+   EURUSD +0.53(26)   GBPJPY -0.16(24)   GBPUSD -0.10(25)   NZDUSD -0.19(22)
+   USDCAD -0.20(23)   USDCHF -0.32(22)   USDJPY -0.30(22)   XAUUSD +0.01(19)
+by vs chart-timeframe trend: against +0.09R (n=25)   no-trend -0.05R (n=188)   with-trend -0.04R (n=59)
+signals per trading day (all pairs): avg 0.13 | days with none 89% | busiest day 4
+verdict: FAIL   (fails: net expR>=+0.05, t(wk)>=2.5, TEST expR>0 (N>=40), both halves>0, >=60% of pairs>0)
+
+==============================================================================
+sr - bounce off support (swing-low cluster) / resistance (swing-high cluster), never against the chart-timeframe trend
+exit: stop as defined, TP 1.5R, max hold 24 bars
+==============================================================================
+            N    hit%  needed%  netExpR grossExpR   t(wk)
+ALL      3690    37.0     41.9   -0.072    -0.024    -3.4
+TRAIN    2611    37.5     41.8   -0.064    -0.020    -2.6
+TEST     1079    36.1     42.2   -0.091    -0.036    -2.1
+first half of the data net -0.069R (n=1845) | second half -0.075R (n=1845)
+net expR by pair (n>=8): 2/12 positive
+   AUDJPY -0.03(303)   AUDUSD -0.05(354)   EURGBP -0.07(375)   EURJPY -0.17(321)
+   EURUSD +0.14(310)   GBPJPY -0.20(340)   GBPUSD -0.07(287)   NZDUSD -0.07(300)
+   USDCAD -0.12(307)   USDCHF +0.05(305)   USDJPY -0.10(218)   XAUUSD -0.20(270)
+by level strength: 2 -0.06R (n=2478)   3 -0.10R (n=1212)
+signals per trading day (all pairs): avg 1.83 | days with none 26% | busiest day 10
+verdict: FAIL   (fails: net expR>=+0.05, t(wk)>=2.5, TEST expR>0 (N>=40), both halves>0, >=60% of pairs>0)
+
+==============================================================================
+donchian - trend breakout: close beyond the previous 20-bar extreme, 2 ATR stop, 30-bar time exit
+exit: stop as defined, time exit after 30 bar
+==============================================================================
+            N    win%  needed%  netExpR grossExpR   t(wk)
+ALL      5687    34.9      n/a   -0.057    -0.031    -1.6
+TRAIN    4065    35.4      n/a   -0.043    -0.018    -1.1
+TEST     1622    33.4      n/a   -0.093    -0.062    -1.3
+first half of the data net -0.063R (n=2843) | second half -0.052R (n=2844)
+net expR by pair (n>=8): 3/12 positive
+   AUDJPY -0.05(480)   AUDUSD -0.16(499)   EURGBP -0.25(433)   EURJPY -0.03(470)
+   EURUSD -0.10(460)   GBPJPY -0.01(468)   GBPUSD -0.19(474)   NZDUSD -0.13(498)
+   USDCAD +0.01(481)   USDCHF -0.02(457)   USDJPY +0.10(478)   XAUUSD +0.14(489)
+by vs chart-timeframe trend: against +0.00R (n=569)   no-trend -0.08R (n=2537)   with-trend -0.05R (n=2581)
+signals per trading day (all pairs): avg 2.81 | days with none 26% | busiest day 12
+verdict: FAIL   (fails: net expR>=+0.05, t(wk)>=2.5, TEST expR>0 (N>=40), both halves>0, >=60% of pairs>0)
+
+==============================================================================
+rand - random entries: zero-edge control
+exit: stop as defined, TP 1.5R, max hold 24 bars
+==============================================================================
+            N    hit%  needed%  netExpR grossExpR   t(wk)
+ALL      4355    36.3     41.5   -0.052    -0.015    -2.8
+TRAIN    3068    37.1     41.4   -0.041    -0.007    -1.9
+TEST     1287    34.4     41.7   -0.078    -0.034    -2.2
+first half of the data net -0.050R (n=2177) | second half -0.053R (n=2178)
+net expR by pair (n>=8): 3/12 positive
+   AUDJPY -0.06(345)   AUDUSD +0.02(373)   EURGBP -0.07(351)   EURJPY -0.03(334)
+   EURUSD +0.04(374)   GBPJPY -0.04(360)   GBPUSD -0.00(351)   NZDUSD -0.23(375)
+   USDCAD -0.18(369)   USDCHF -0.08(412)   USDJPY +0.07(334)   XAUUSD -0.04(377)
+signals per trading day (all pairs): avg 2.15 | days with none 18% | busiest day 10
+verdict: FAIL   (fails: net expR>=+0.05, t(wk)>=2.5, TEST expR>0 (N>=40), both halves>0, >=60% of pairs>0)
+
+==============================================================================
+SUMMARY
+==============================================================================
+mechanism       N  perday  netExpR grossExpR   t(wk) pairs>0  verdict
+pullback      521    0.26   -0.009    +0.031    -0.1    6/12  FAIL
+rsi2         2383    1.18   -0.052    -0.015    -2.2    4/12  FAIL
+dtop          788    0.39   -0.073    -0.056    -1.9    3/12  FAIL
+hns           272    0.13   -0.032    -0.014    -0.5    5/12  FAIL
+sr           3690    1.83   -0.072    -0.024    -3.4    2/12  FAIL
+donchian     5687    2.81   -0.057    -0.031    -1.6    3/12  FAIL
+rand         4355    2.15   -0.052    -0.015    -2.8    3/12  FAIL
+grossExpR = before spread. gross > 0 but net < 0 means a real-but-too-small effect: spreads eat it.
+
+==============================================================================
+DOES S/R ROOM HELP?  (clear path to the target vs an opposing S/R level in the way)
+==============================================================================
+clear = the next opposing S/R level is at least as far as the target; blocked = it is closer.
+Same causal swing-cluster levels as the 'sr' mechanism. rand (random entries) is the control.
+mechanism  n clear clear exp  n blkd  blkd exp     diff   t(wk)
+pullback       218    +0.001     303    -0.016   +0.017     0.1
+rsi2           806    -0.087    1577    -0.034   -0.053    -1.2
+dtop           204    -0.220     584    -0.021   -0.198    -2.5
+hns             49    -0.096     223    -0.018   -0.078    -0.4
+sr             645    -0.113    3045    -0.063   -0.049    -0.9
+donchian      2688    -0.061    2999    -0.053   -0.008    -0.2
+rand          1391    -0.130    2964    -0.015   -0.115    -2.8
+pooled over all mechanisms (not rand): clear minus blocked = -0.028R, t(wk) -0.9
+ROOM FILTER: NOT SUPPORTED - do not add it  (needs pooled diff >= +0.05R, t(wk) >= 2.5, and the random-entry control not negative)
+
+==============================================================================
+PORTFOLIO of PASSing mechanisms: none
+==============================================================================
+Nothing passed the gate, so there is nothing here to trade. WATCH list: empty.
+That is a real answer: it means these mechanisms do not beat spreads on this data, or the data is
+too short to prove they do. More history (--chunks 8) is the first thing to try; loosening is not.
