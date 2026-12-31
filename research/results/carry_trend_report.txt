@@ -1,0 +1,26 @@
+carry_trend report - 56 monthly trades, 2021-06 to 2026-01
+rates: your csv file (rates end 2026-01, so the test ends there)
+latest rates used (% p.a., check these look right): USD 3.63  EUR 2.03  GBP 3.71  JPY 1.12  AUD 3.77  NZD 2.50  CAD 2.19  CHF -0.04
+Buy top 2 / sell bottom 2 of 8 currencies each month, dollar-neutral, cost 1 pip per unit traded.
+Return is on 100% long + 100% short notional (not on margin).
+
+variant      ann.ret    vol  Sharpe   maxDD worst mo   hit%      t beats random
+carry           1.5%   6.7%    0.23    7.1%    -5.6%    54%    0.5         68%
+trend          -1.8%   6.6%   -0.27   17.2%    -5.1%    41%   -0.6         29%
+carry+trend     0.5%   6.4%    0.08   13.2%    -6.0%    50%    0.2         56%
+random 5th / 50th / 95th percentile Sharpe: -0.82 / -0.00 / 0.78   (this is how wide luck alone is on 56 months)
+
+return by calendar year, % of notional (sum of months):
+                2021    2022    2023    2024    2025    2026
+carry           +0.5    -1.7    +0.5    +8.5    +0.2    -0.8
+trend           -9.3    +8.3    -1.9    -6.6    +0.7    +0.5
+carry+trend     -6.1    +9.1    +0.7    -0.2    -0.4    -0.6
+
+carry        NOT PROVEN - positive but not distinguishable from luck on this much data
+trend        NO EDGE shown
+carry+trend  NOT PROVEN - positive but not distinguishable from luck on this much data
+
+Bar for SUPPORTED: Sharpe >= 0.5, t >= 2, above the 95th percentile of random, positive in 60%+ of years.
+With about 56 months even a genuine edge usually cannot clear that bar, so a NOT PROVEN is not a surprise;
+a NO EDGE with a negative Sharpe is the more informative outcome. Costs of rolling forwards beyond the 1 pip
+assumed, and financing of the notional, are not modelled.
